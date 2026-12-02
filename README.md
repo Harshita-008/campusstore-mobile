@@ -74,6 +74,24 @@ What changed:
 | --- | --- |
 | <img src="screenshots/a3-category-screen.png" width="250" /> | <img src="screenshots/a3-not-found.png" width="250" /> |
 
+## Assignment 4 - Products and Reusable Cards
+
+What changed:
+
+- Added `src/data/products.ts` with a `Product` type and 18 campus products. Every category has at least 2 products
+- `product.categoryId` matches a `category.id`, that is how a product knows its category
+- Price is a number in the data (like `85`), the ₹ sign is only added in the UI
+- Added a reusable `ProductCard` component. It takes `product` and `onAdd(product)` as props and shows the photo, price sticker, name (max 2 lines), pack size and an ADD button
+- Category screen uses `products.filter(product => product.categoryId === id)` and shows the cards in a 2 column grid with ScrollView + map
+- ADD only shows an alert with that product's name saying the cart is coming soon. There is no cart state
+- Wrong category id still shows "Category not found"
+
+### Screenshots
+
+| Stationery | Bottles & Mugs |
+| --- | --- |
+| <img src="screenshots/a4-stationery-products.png" width="250" /> | <img src="screenshots/a4-bottles-products.png" width="250" /> |
+
 ## Folder structure (so far)
 
 ```text
@@ -92,10 +110,12 @@ src/
     CategoryCard.tsx
     CategoryNotFound.tsx
     HomeHeader.tsx
+    ProductCard.tsx
     SearchBar.tsx
   constants/
     colors.ts
     fonts.ts
   data/
     categories.ts
+    products.ts
 ```

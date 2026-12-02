@@ -1,18 +1,26 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryNotFound from '@/components/CategoryNotFound';
+import ProductCard from '@/components/ProductCard';
 import { colors } from '@/constants/colors';
 import { fonts } from '@/constants/fonts';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  // find gives one category or undefined
+  // find gives one category, filter gives all its products
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // only a placeholder, no real cart
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', product.name + ' can be added once the cart is ready.');
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
@@ -21,21 +29,19 @@ export default function CategoryScreen() {
 
       {category ? (
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>{category.name}</Text>
-          <Text style={styles.idText}>Category ID: {category.id}</Text>
-
-          <Image
-            source={{ uri: category.image }}
-            style={styles.banner}
-            resizeMode="cover"
-            accessibilityLabel={`${category.name} photo`}
-          />
-
-          <View style={styles.placeholderBox}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderText}>
-              Items for {category.name} will be listed here in the next update.
+          <View style={styles.header}>
+            <Text style={styles.title}>{category.name}</Text>
+            <Text style={styles.countText}>
+              <Text style={styles.countNumber}>{categoryProducts.length}</Text> products on the shelf
             </Text>
+          </View>
+
+          <View style={styles.grid}>
+            {categoryProducts.map((product) => (
+              <View key={product.id} style={styles.gridItem}>
+                <ProductCard product={product} onAdd={handleAdd} />
+              </View>
+            ))}
           </View>
         </ScrollView>
       ) : (
@@ -51,45 +57,39 @@ const styles = StyleSheet.create({
     backgroundColor: colors.orangeBg,
   },
   content: {
-    padding: 18,
+    paddingHorizontal: 18,
+    paddingBottom: 24,
+  },
+  header: {
+    paddingTop: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.orangeLine,
+    marginBottom: 16,
   },
   title: {
     fontFamily: fonts.heading,
     fontSize: 27,
     color: colors.text,
   },
-  idText: {
+  countText: {
     fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.muted,
     marginTop: 2,
   },
-  banner: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-    borderRadius: 6,
-    backgroundColor: colors.teal,
-    marginTop: 16,
-  },
-  // dashed box to show this part is not ready yet
-  placeholderBox: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.orange,
-    borderRadius: 6,
-    padding: 16,
-    marginTop: 18,
-  },
-  placeholderTitle: {
+  countNumber: {
     fontFamily: fonts.bold,
-    fontSize: 16,
-    color: colors.teal,
+    color: colors.orange,
   },
-  placeholderText: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.muted,
-    marginTop: 4,
+  // 2 products per row
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  gridItem: {
+    width: '47%',
+    marginBottom: 20,
   },
 });
