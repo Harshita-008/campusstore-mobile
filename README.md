@@ -56,18 +56,41 @@ What changed:
 | --- | --- |
 | <img src="screenshots/a2-home-grid.png" width="250" /> | <img src="screenshots/a2-search-preview.png" width="250" /> |
 
+## Assignment 3 - Category Navigation
+
+What changed:
+
+- Root `src/app/_layout.tsx` is now a Stack. Home and Explore moved into `src/app/(tabs)/` and `(tabs)/_layout.tsx` uses the native tabs
+- Added one dynamic screen `src/app/category/[id].tsx` for all categories
+- Category tap now does `router.push({ pathname: '/category/[id]', params: { id: category.id } })` instead of the alert
+- Category screen reads the id with `useLocalSearchParams<{ id: string }>()` and finds the category with `categories.find()`
+- Header title is `category?.name ?? 'Category'`
+- Shows the category name, ID, photo and a "Products coming next" box
+- A wrong id like `/category/999` shows "Category not found" with a Back to Home button, no crash
+
+### Screenshots
+
+| Category screen | Invalid ID (999) |
+| --- | --- |
+| <img src="screenshots/a3-category-screen.png" width="250" /> | <img src="screenshots/a3-not-found.png" width="250" /> |
+
 ## Folder structure (so far)
 
 ```text
 src/
   app/
     _layout.tsx
-    index.tsx
-    explore.tsx
+    (tabs)/
+      _layout.tsx
+      index.tsx
+      explore.tsx
+    category/
+      [id].tsx
   components/
     app-tabs.tsx
     app-tabs.web.tsx
     CategoryCard.tsx
+    CategoryNotFound.tsx
     HomeHeader.tsx
     SearchBar.tsx
   constants/

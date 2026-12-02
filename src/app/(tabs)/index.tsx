@@ -1,6 +1,7 @@
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
@@ -11,15 +12,19 @@ import { fonts } from '@/constants/fonts';
 import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
   const clearSearch = () => {
     setSearchQuery('');
   };
 
-  // no screen for categories yet, so just an alert
+  // open the category screen with its id
   const handleCategoryPress = (category: Category) => {
-    Alert.alert(category.name, 'You selected ' + category.name + '. Products will show here soon.');
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
 
   return (
