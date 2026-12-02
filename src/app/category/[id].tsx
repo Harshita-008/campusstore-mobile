@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryNotFound from '@/components/CategoryNotFound';
+import EmptyCategory from '@/components/EmptyCategory';
 import ProductCard from '@/components/ProductCard';
 import { colors } from '@/constants/colors';
 import { fonts } from '@/constants/fonts';
@@ -28,22 +29,28 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            <Text style={styles.title}>{category.name}</Text>
-            <Text style={styles.countText}>
-              <Text style={styles.countNumber}>{categoryProducts.length}</Text> products on the shelf
-            </Text>
-          </View>
-
-          <View style={styles.grid}>
-            {categoryProducts.map((product) => (
-              <View key={product.id} style={styles.gridItem}>
-                <ProductCard product={product} onAdd={handleAdd} />
-              </View>
-            ))}
-          </View>
-        </ScrollView>
+        <FlatList
+          data={categoryProducts}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => (
+            <View style={styles.productWrapper}>
+              <ProductCard product={item} onAdd={handleAdd} />
+            </View>
+          )}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Text style={styles.title}>{category.name}</Text>
+              <Text style={styles.countText}>
+                <Text style={styles.countNumber}>{categoryProducts.length}</Text>{' '}
+                {categoryProducts.length === 1 ? 'product' : 'products'} on the shelf
+              </Text>
+            </View>
+          }
+          ListEmptyComponent={<EmptyCategory categoryName={category.name} />}
+        />
       ) : (
         <CategoryNotFound id={id} />
       )}
@@ -56,7 +63,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.orangeBg,
   },
-  content: {
+  listContent: {
     paddingHorizontal: 18,
     paddingBottom: 24,
   },
@@ -82,14 +89,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     color: colors.orange,
   },
-  // 2 products per row
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  // 2 cards per row, fixed width so a single last card does not stretch
+  row: {
     justifyContent: 'space-between',
-  },
-  gridItem: {
-    width: '47%',
     marginBottom: 20,
+  },
+  productWrapper: {
+    width: '47%',
   },
 });

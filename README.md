@@ -1,8 +1,8 @@
 # CampusStore
 
-CampusStore is a small mobile app for browsing campus essentials like stationery, snacks, study gear, bottles and hostel room stuff. It is only a browsing app, there is no checkout or payment.
+CampusStore is a small mobile app where students can browse things sold at the campus store, like stationery, snacks, study gear, bottles and hostel room stuff. I built it with **Expo, React Native, TypeScript and Expo Router**.
 
-Built with Expo, React Native and TypeScript.
+It is only for browsing. There is no cart, checkout, login or backend. All data comes from local arrays, and the ADD button only shows a "coming soon" alert.
 
 ## How to run
 
@@ -11,111 +11,217 @@ npm install
 npx expo start
 ```
 
-Then scan the QR code with Expo Go on your phone, or press `a` for Android emulator / `w` for web.
+Scan the QR code with Expo Go (iPhone camera or Android), or press `a` for Android emulator / `w` for web.
 
-## Design
+Note: alerts (category tap in A2 and the ADD button) use React Native `Alert`, so they show on the phone, not on web.
 
-- Colours: teal `#0B5F5C`, orange `#F47C20` and a light orange background `#FFF1E4`
-- Fonts: Bricolage Grotesque for headings and Figtree for normal text (loaded with `useFonts` from `@expo-google-fonts`)
-- Logo: an orange tile with a graduation cap
+## App screens
 
-## Assignment 1 - Static Home
+| <img src="screenshots/a2-search-preview.png" width="210" /> | <img src="screenshots/a5-flatlist-grid.png" width="210" /> | <img src="screenshots/a5-not-found.png" width="210" /> |
+| :---: | :---: | :---: |
+| Home with the search preview | Products of one category | Opening a wrong category id |
 
-What I made in this milestone:
+More screenshots are in the assignment sections below.
 
-- Home screen with a teal header showing the app name, logo, tagline and campus location
-- The name and logo sit in one row using `flexDirection: 'row'`
-- Search box (TextInput) with a placeholder inside the header. It does nothing yet
-- An orange strip under the header
-- ScrollView with the "Shop by Category" title and a short intro line
-- All styles are written with `StyleSheet.create`
-- SafeAreaView is used so nothing goes under the notch / status bar
-- Explore tab with some basic info about the store
+## Navigation flow
 
-### Screenshots
+```text
+Root Stack (src/app/_layout.tsx)
+ - (tabs) with native tabs
+     - Home (/)            search box + category grid
+         tap a category -> router.push('/category/[id]')
+     - Explore (/explore)  store info
+ - category/[id]          /category/1, /category/2 ...
+     category found, has products  -> 2 column FlatList of ProductCards
+     category found, 0 products    -> ListEmptyComponent ("No products yet")
+     category not found (like 999) -> separate "Category not found" screen
+```
 
-| Home | Explore |
-| --- | --- |
-| <img src="screenshots/a1-home.png" width="250" /> | <img src="screenshots/a1-explore.png" width="250" /> |
+The back arrow (or swipe back) on the category screen takes you back to Home, and the search text is still there.
 
-## Assignment 2 - Interactive Home + Categories
-
-What changed:
-
-- Search is now controlled. `searchQuery` is stored with `useState` and passed to the TextInput as `value` and `onChangeText`
-- A "Clear" button shows only when something is typed
-- When the trimmed text is not empty, it shows "Searching for: ..." (no filtering yet)
-- Added `src/data/categories.ts` with a `Category` type and 6 campus categories
-- Added a reusable `CategoryCard` component. It takes `category` and an `onPress` callback as props. The photo fills the tile and the name sits on a dark band
-- Home uses `categories.map()` with `category.id` as key to make a 2 column grid (flexWrap)
-- Tapping a tile shows an Alert with that category's name
-
-### Screenshots
-
-| Category grid | Search preview |
-| --- | --- |
-| <img src="screenshots/a2-home-grid.png" width="250" /> | <img src="screenshots/a2-search-preview.png" width="250" /> |
-
-## Assignment 3 - Category Navigation
-
-What changed:
-
-- Root `src/app/_layout.tsx` is now a Stack. Home and Explore moved into `src/app/(tabs)/` and `(tabs)/_layout.tsx` uses the native tabs
-- Added one dynamic screen `src/app/category/[id].tsx` for all categories
-- Category tap now does `router.push({ pathname: '/category/[id]', params: { id: category.id } })` instead of the alert
-- Category screen reads the id with `useLocalSearchParams<{ id: string }>()` and finds the category with `categories.find()`
-- Header title is `category?.name ?? 'Category'`
-- Shows the category name, ID, photo and a "Products coming next" box
-- A wrong id like `/category/999` shows "Category not found" with a Back to Home button, no crash
-
-### Screenshots
-
-| Category screen | Invalid ID (999) |
-| --- | --- |
-| <img src="screenshots/a3-category-screen.png" width="250" /> | <img src="screenshots/a3-not-found.png" width="250" /> |
-
-## Assignment 4 - Products and Reusable Cards
-
-What changed:
-
-- Added `src/data/products.ts` with a `Product` type and 18 campus products. Every category has at least 2 products
-- `product.categoryId` matches a `category.id`, that is how a product knows its category
-- Price is a number in the data (like `85`), the ₹ sign is only added in the UI
-- Added a reusable `ProductCard` component. It takes `product` and `onAdd(product)` as props and shows the photo, price sticker, name (max 2 lines), pack size and an ADD button
-- Category screen uses `products.filter(product => product.categoryId === id)` and shows the cards in a 2 column grid with ScrollView + map
-- ADD only shows an alert with that product's name saying the cart is coming soon. There is no cart state
-- Wrong category id still shows "Category not found"
-
-### Screenshots
-
-| Stationery | Bottles & Mugs |
-| --- | --- |
-| <img src="screenshots/a4-stationery-products.png" width="250" /> | <img src="screenshots/a4-bottles-products.png" width="250" /> |
-
-## Folder structure (so far)
+## Folder structure
 
 ```text
 src/
   app/
-    _layout.tsx
+    _layout.tsx            root Stack + loads the fonts
     (tabs)/
-      _layout.tsx
-      index.tsx
-      explore.tsx
+      _layout.tsx          native tabs
+      index.tsx            Home
+      explore.tsx          Explore
     category/
-      [id].tsx
+      [id].tsx             one screen for every category
   components/
-    app-tabs.tsx
-    app-tabs.web.tsx
-    CategoryCard.tsx
-    CategoryNotFound.tsx
-    HomeHeader.tsx
-    ProductCard.tsx
-    SearchBar.tsx
+    app-tabs.tsx           tab bar for Android / iOS
+    app-tabs.web.tsx       tab bar for web
+    CategoryCard.tsx       category photo tile
+    CategoryNotFound.tsx   wrong id screen
+    EmptyCategory.tsx      shown when a category has 0 products
+    HomeHeader.tsx         name, logo, tagline, location
+    ProductCard.tsx        product photo, price, ADD
+    SearchBar.tsx          search input + Clear
   constants/
-    colors.ts
-    fonts.ts
+    colors.ts              all colours
+    fonts.ts               font names
   data/
-    categories.ts
-    products.ts
+    categories.ts          Category type + 6 categories
+    products.ts            Product type + 18 products
 ```
+
+## TypeScript models
+
+```ts
+export type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+export type Product = {
+  id: string;
+  categoryId: string; // same as a Category.id
+  name: string;
+  price: number;      // kept as a number, ₹ is added in the UI
+  quantity: string;   // pack size like "750 ml", not cart count
+  image: string;
+};
+```
+
+Props of the two reusable cards:
+
+```ts
+type CategoryCardProps = {
+  category: Category;
+  onPress: (category: Category) => void;
+};
+
+type ProductCardProps = {
+  product: Product;
+  onAdd: (product: Product) => void;
+};
+```
+
+## Products in the app
+
+There are 6 categories and 18 products in total:
+
+- **Stationery (id 1):** Ball Pen Set (Blue + Black), Spiral Notebook A5 Ruled, Craft Kit with Tape and Scissors, Black Gel Pen
+- **Study Gear (id 2):** Laptop Backpack, Canvas Tote Bag, Weekend Trip Backpack
+- **Snacks (id 3):** Choco Chip Cookies, Salted Potato Chips, Chocolate Bar Combo
+- **Bottles & Mugs (id 4):** Steel Water Bottle, Packaged Drinking Water, White Ceramic Mug, Enamel Coffee Mug
+- **Room Essentials (id 5):** Reading Lamp, Soft Hostel Pillow
+- **Tech Add-ons (id 6):** Wired Headphones, Compact Keyboard
+
+## Look of the app
+
+- Main colours are teal `#0B5F5C` and orange `#F47C20`, on a light orange background `#FFF1E4`
+- Teal is used for the headers, the ADD button border and the Back to Home button
+- Orange is used for the strip under the Home header, the price sticker, the Clear button and the active tab line
+- Headings use the Bricolage Grotesque font and the rest uses Figtree. Both come from `@expo-google-fonts` and are loaded once with `useFonts` in the root layout
+- The logo is an orange tile with a white graduation cap
+
+## Test scenarios
+
+| # | What I did | What should happen |
+| --- | --- | --- |
+| 1 | Open the app | Home opens with header, search and 6 categories, no crash |
+| 2 | Type `  pens` in search | Clear button shows and the preview says **Searching for: pens** (spaces trimmed) |
+| 3 | Type only spaces | Clear button shows but no preview |
+| 4 | Press Clear | Search box is empty, preview and Clear button go away |
+| 5 | Tap **Stationery** | Opens `/category/1` with title "Stationery" and 4 products in 2 columns |
+| 6 | Tap every other category | Each one shows only its own products and the count matches the cards |
+| 7 | Tap **ADD** on Black Gel Pen | Alert "Cart coming soon" - "Black Gel Pen can be added once the cart is ready." |
+| 8 | Go back from a category | Back on Home, search text still there, tabs still visible |
+| 9 | Switch Home / Explore tabs | Both tabs work |
+| 10 | Open `/category/999` | "Category not found" screen with a Back to Home button, no crash |
+| 11 | Empty category | I added a category with no products for a moment, it showed "No products yet" under the header, then I removed it |
+| 12 | Small phone (320 px wide) | Title stays on one line, grid stays 2 columns, page scrolls |
+
+## Assignment progress
+
+### Assignment 1 - Static Home
+
+In this part I only made the look of the Home screen. Nothing is clickable yet.
+
+- The Home screen is inside `SafeAreaView` so the content does not go under the notch or status bar
+- The teal header has the app name, the logo, the tagline "Ready for your next class" and the campus location with store timings
+- The app name and logo sit side by side using `flexDirection: 'row'` and `justifyContent: 'space-between'`
+- The search box is a `TextInput` with the placeholder "Search pens, notebooks, snacks...". It is not connected to any state yet
+- Below the header there is a `ScrollView` with the "Shop by Category" title and a short line under it
+- I kept all styles in `StyleSheet.create` at the bottom of each file, and every piece of text is inside a `<Text>`
+- I split the header and the search box into their own components (`HomeHeader`, `SearchBar`) and kept the colours in `colors.ts` so they are easy to change later
+- The Explore tab shows store timings, where the store is and what you can find there
+
+| Home | Explore |
+| --- | --- |
+| <img src="screenshots/a1-home.png" width="230" /> | <img src="screenshots/a1-explore.png" width="230" /> |
+
+### Assignment 2 - Interactive Home + Categories
+
+Here I made the search box work and showed the categories from data instead of writing them by hand.
+
+- Search is now controlled. I made `const [searchQuery, setSearchQuery] = useState('')` and passed it to the TextInput as `value` and `onChangeText`, so whatever is typed is saved in state
+- The "Clear" button only shows when `searchQuery.length > 0`. Pressing it sets the state back to an empty string
+- When `searchQuery.trim()` is not empty, a line "Searching for: ..." shows under the header. If you type only spaces, nothing shows. It does not filter anything yet, as the assignment asked
+- `src/data/categories.ts` has the `Category` type (`id`, `name`, `image`) and an array of 6 categories
+- `CategoryCard` is one reusable component. It gets `category` and an `onPress` function as props, shows the photo with the name on top, and calls `onPress(category)` when tapped
+- On Home I used `categories.map()` to make one card for each category, with `category.id` as the key
+- The cards are in a 2 column grid using `flexDirection: 'row'`, `flexWrap: 'wrap'` and `width: '48%'` for each card
+- Since there is no category screen yet, tapping a card shows an Alert with that category's name
+
+| Category grid | Search preview |
+| --- | --- |
+| <img src="screenshots/a2-home-grid.png" width="230" /> | <img src="screenshots/a2-search-preview.png" width="230" /> |
+
+### Assignment 3 - Category Navigation
+
+In this part tapping a category opens a real screen instead of the alert.
+
+- The root `_layout.tsx` is now a Stack. I moved Home and Explore into the `(tabs)` folder, and `(tabs)/_layout.tsx` uses the native tabs. The brackets mean `(tabs)` does not show in the URL
+- I made only one screen for all categories: `category/[id].tsx`. The `[id]` part changes for each category, like `/category/1` or `/category/4`
+- On Home, `useRouter()` gives me the router, and on tap I call `router.push({ pathname: '/category/[id]', params: { id: category.id } })`
+- The category screen gets the id with `useLocalSearchParams<{ id: string }>()` and finds the category using `categories.find((item) => item.id === id)`
+- The header title is `category?.name ?? 'Category'`. If the category is not found, `?.` stops it from crashing and `??` shows "Category" instead
+- A real category shows its name, ID, photo and a dashed "Products coming next" box
+- If the id is wrong, like `/category/999`, `find` gives `undefined` and the screen shows "Category not found" with a Back to Home button
+- The back arrow (or swipe back) goes back to Home, and the tabs still work
+
+| Category screen | Wrong ID |
+| --- | --- |
+| <img src="screenshots/a3-category-screen.png" width="230" /> | <img src="screenshots/a3-not-found.png" width="230" /> |
+
+### Assignment 4 - Products and Reusable Cards
+
+Here every category screen shows its own products.
+
+- `src/data/products.ts` has the `Product` type (`id`, `categoryId`, `name`, `price`, `quantity`, `image`) and 18 products. Every category has at least 2
+- `categoryId` is how a product is linked to its category. It is the same as the `id` of that category, and I checked that every `categoryId` exists
+- `price` is a number like `85`. The ₹ sign is only added when showing it, so the number can still be used for maths later
+- `quantity` is the pack size like "750 ml" or "Pack of 5", not how many you are buying
+- `ProductCard` is a reusable component with two props: `product` and `onAdd: (product: Product) => void`. It shows the photo, an orange ₹ price sticker on the photo, the name (max 2 lines with `numberOfLines={2}`), the pack size and an ADD button
+- The category screen uses `products.filter((product) => product.categoryId === id)` to get only that category's products. `find` gives one item, `filter` gives all matching items
+- The products are shown 2 per row with ScrollView + `map`, with `product.id` as the key
+- ADD calls `onAdd(product)`, and the screen shows an Alert like "Black Gel Pen can be added once the cart is ready." There is no cart state, counter or storage
+- A wrong category id still shows "Category not found"
+
+| Stationery | Bottles & Mugs |
+| --- | --- |
+| <img src="screenshots/a4-stationery-products.png" width="230" /> | <img src="screenshots/a4-bottles-products.png" width="230" /> |
+
+### Assignment 5 - FlatList Catalog
+
+In the last part I changed the product list to a FlatList and handled the empty and wrong cases.
+
+- I replaced ScrollView + map with `FlatList`, which only renders the items on screen, so it is better for long lists
+- `data={categoryProducts}` is the list, `renderItem={({ item }) => ...}` draws one ProductCard, and `keyExtractor={(item) => item.id}` gives each item a unique key
+- `numColumns={2}` makes the 2 column grid, and `columnWrapperStyle` spaces the 2 cards in each row. Each card is 47% wide, so if a category has an odd number of products the last card does not stretch
+- `ListHeaderComponent` shows the category name and the product count (like "3 products on the shelf"), so it scrolls together with the list
+- `ListEmptyComponent` shows a dashed "No products yet" box when the category is real but has 0 products. To test it, I added an empty category for a moment, took the screenshot and then removed it
+- A wrong id shows a different screen: a big orange "999?", "Category not found" and a Back to Home button. So an empty category and a wrong id look different
+- `SafeAreaView` with the bottom edge keeps the list away from the home bar on iPhone
+- I checked that everything from A1 to A4 still works: back button, tabs, search preview, all categories and the ADD alert
+- I also added this README with the navigation flow, folders, models, test scenarios and screenshots
+
+| FlatList grid | Empty category | Wrong ID |
+| --- | --- | --- |
+| <img src="screenshots/a5-flatlist-grid.png" width="200" /> | <img src="screenshots/a5-empty-category.png" width="200" /> | <img src="screenshots/a5-not-found.png" width="200" /> |
