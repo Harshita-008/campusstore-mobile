@@ -38,6 +38,24 @@ What I made in this milestone:
 | --- | --- |
 | <img src="screenshots/a1-home.png" width="250" /> | <img src="screenshots/a1-explore.png" width="250" /> |
 
+## Assignment 2 - Interactive Home + Categories
+
+What changed:
+
+- Search is now controlled. `searchQuery` is stored with `useState` and passed to the TextInput as `value` and `onChangeText`
+- A "Clear" button shows only when something is typed
+- When the trimmed text is not empty, it shows "Searching for: ..." (no filtering yet)
+- Added `src/data/categories.ts` with a `Category` type and 6 campus categories
+- Added a reusable `CategoryCard` component. It takes `category` and an `onPress` callback as props. The photo fills the tile and the name sits on a dark band
+- Home uses `categories.map()` with `category.id` as key to make a 2 column grid (flexWrap)
+- Tapping a tile shows an Alert with that category's name
+
+### Screenshots
+
+| Category grid | Search preview |
+| --- | --- |
+| <img src="screenshots/a2-home-grid.png" width="250" /> | <img src="screenshots/a2-search-preview.png" width="250" /> |
+
 ## Folder structure (so far)
 
 ```text
@@ -49,9 +67,12 @@ src/
   components/
     app-tabs.tsx
     app-tabs.web.tsx
+    CategoryCard.tsx
     HomeHeader.tsx
     SearchBar.tsx
   constants/
     colors.ts
     fonts.ts
+  data/
+    categories.ts
 ```
