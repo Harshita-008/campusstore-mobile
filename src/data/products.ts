@@ -42,10 +42,10 @@ export const products: Product[] = [
     image: 'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400',
   },
 
-  // Study Gear - 2
+  // Study Gear - 4
   {
     id: 'p5',
-    categoryId: '2',
+    categoryId: '4',
     name: 'Laptop Backpack',
     price: 899,
     quantity: '20 L',
@@ -53,7 +53,7 @@ export const products: Product[] = [
   },
   {
     id: 'p6',
-    categoryId: '2',
+    categoryId: '4',
     name: 'Canvas Tote Bag',
     price: 249,
     quantity: '1 pc',
@@ -61,17 +61,17 @@ export const products: Product[] = [
   },
   {
     id: 'p7',
-    categoryId: '2',
+    categoryId: '4',
     name: 'Weekend Trip Backpack',
     price: 1199,
     quantity: '30 L',
     image: 'https://images.unsplash.com/photo-1491637639811-60e2756cc1c7?w=400',
   },
 
-  // Snacks - 3
+  // Snacks - 5
   {
     id: 'p8',
-    categoryId: '3',
+    categoryId: '5',
     name: 'Choco Chip Cookies',
     price: 60,
     quantity: '150 g',
@@ -79,7 +79,7 @@ export const products: Product[] = [
   },
   {
     id: 'p9',
-    categoryId: '3',
+    categoryId: '5',
     name: 'Salted Potato Chips',
     price: 30,
     quantity: '60 g',
@@ -87,17 +87,17 @@ export const products: Product[] = [
   },
   {
     id: 'p10',
-    categoryId: '3',
+    categoryId: '5',
     name: 'Chocolate Bar Combo',
     price: 120,
     quantity: 'Pack of 4',
     image: 'https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=400',
   },
 
-  // Bottles & Mugs - 4
+  // Bottles & Mugs - 6
   {
     id: 'p11',
-    categoryId: '4',
+    categoryId: '6',
     name: 'Steel Water Bottle',
     price: 399,
     quantity: '750 ml',
@@ -105,7 +105,7 @@ export const products: Product[] = [
   },
   {
     id: 'p12',
-    categoryId: '4',
+    categoryId: '6',
     name: 'Packaged Drinking Water',
     price: 20,
     quantity: '1 L',
@@ -113,7 +113,7 @@ export const products: Product[] = [
   },
   {
     id: 'p13',
-    categoryId: '4',
+    categoryId: '6',
     name: 'White Ceramic Mug',
     price: 149,
     quantity: '350 ml',
@@ -121,17 +121,17 @@ export const products: Product[] = [
   },
   {
     id: 'p14',
-    categoryId: '4',
+    categoryId: '6',
     name: 'Enamel Coffee Mug',
     price: 199,
     quantity: '300 ml',
     image: 'https://images.unsplash.com/photo-1572119865084-43c285814d63?w=400',
   },
 
-  // Room Essentials - 5
+  // Room Essentials - 7
   {
     id: 'p15',
-    categoryId: '5',
+    categoryId: '7',
     name: 'Reading Lamp',
     price: 649,
     quantity: '1 pc',
@@ -139,17 +139,17 @@ export const products: Product[] = [
   },
   {
     id: 'p16',
-    categoryId: '5',
+    categoryId: '7',
     name: 'Soft Hostel Pillow',
     price: 299,
     quantity: '1 pc',
     image: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=400',
   },
 
-  // Tech Add-ons - 6
+  // Tech Add-ons - 8
   {
     id: 'p17',
-    categoryId: '6',
+    categoryId: '8',
     name: 'Wired Headphones',
     price: 499,
     quantity: '1 pc',
@@ -157,7 +157,7 @@ export const products: Product[] = [
   },
   {
     id: 'p18',
-    categoryId: '6',
+    categoryId: '8',
     name: 'Compact Keyboard',
     price: 799,
     quantity: '1 pc',

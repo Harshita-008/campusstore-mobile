@@ -455,3 +455,60 @@ work and writes do not.
 | Postman GET products | Postman denied PATCH |
 | --- | --- |
 | <img src="screenshots/a8-postman-get-products.png" width="330" /> | <img src="screenshots/a8-postman-denied-patch.png" width="330" /> |
+
+### Assignment 9 - Connecting Expo to Supabase
+
+Home no longer uses a local array. It asks Supabase for the categories every time it opens, so
+the store can rename a category or change its photo and the app shows it without a new build.
+
+- Installed the SDK with `npx expo install @supabase/supabase-js`
+- `utils/supabase.ts` makes the client from `process.env.EXPO_PUBLIC_SUPABASE_URL` and
+  `process.env.EXPO_PUBLIC_SUPABASE_KEY`. Only the publishable key is used
+- The `EXPO_PUBLIC_` prefix is what lets Expo put the value into the app. The values have to be
+  written as `process.env.EXPO_PUBLIC_SUPABASE_URL` exactly, a variable or a destructure does
+  not get replaced
+- `.env` is in `.gitignore` and `.env.example` has the two names with empty values
+- If the `.env` is missing, `isSupabaseReady` is false and the screen shows a message telling
+  me to copy `.env.example`. It does not crash
+- `Category` moved to `src/types/category.ts`. `src/data/categories.ts` still exists for the
+  category screen, but its ids are now the real database ids
+- Home uses `useState` and `useEffect` with an empty dependency array, so the fetch happens once
+  per mount. The query is `.from('category').select('id, name, image').order('id')`, the columns
+  are listed instead of `*`
+- The database id is a number and the router needs a string, so each row is mapped with
+  `String(row.id)`
+- The effect has an `active` flag and the cleanup sets it to false. If the screen is closed
+  while the request is still going, the answer is ignored instead of setting state on a screen
+  that is gone
+- Four states: loading spinner, request error, empty catalogue and the normal grid. They never
+  show at the same time
+- `CategoryCard`, the search preview, the Clear button, the tabs and the navigation are all
+  unchanged
+
+**Limitation at this milestone:** the category screen still reads products from
+`src/data/products.ts`. To stop Home sending it an id it does not know, I changed the ids in
+the local files to the real database ids (1, 4, 5, 6, 7, 8). Both local files are deleted
+in A10.
+
+**Tests**
+
+| What I did | What happened |
+| --- | --- |
+| Opened Home | Spinner, then the 6 categories from the database |
+| Renamed `Snacks` to `Snacks & Drinks` in the SQL Editor and reopened Home | New name showed, no code change. I set it back to `Snacks` after |
+| Deleted `.env` and restarted | "Supabase is not set up" message, no crash |
+| Put a wrong project url in `.env` | "Could not load the categories. TypeError: Failed to fetch" |
+| Typed in the search box | Preview and Clear still work |
+| Tapped a category | Opens the right category screen |
+
+| Live categories | Search still works |
+| --- | --- |
+| <img src="screenshots/a9-live-categories.png" width="230" /> | <img src="screenshots/a9-search-still-works.png" width="230" /> |
+
+| Missing .env | Failed request |
+| --- | --- |
+| <img src="screenshots/a9-missing-config.png" width="230" /> | <img src="screenshots/a9-request-error.png" width="230" /> |
+
+Home after the rename in the database, with no change to the code:
+
+<img src="screenshots/a9-category-renamed.png" width="230" />
