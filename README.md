@@ -2,14 +2,25 @@
 
 CampusStore is a small mobile app where students can browse things sold at the campus store, like stationery, snacks, study gear, bottles and hostel room stuff. I built it with **Expo, React Native, TypeScript and Expo Router**.
 
-It is only for browsing. There is no cart, checkout, login or backend. All data comes from local arrays, and the ADD button only shows a "coming soon" alert.
+It is only for browsing. There is no cart, checkout or login, and the ADD button only shows a "coming soon" alert. The categories and products come from my own **Supabase** (PostgreSQL) project, which the app reads over the Data API with a publishable key. The app can only read, it cannot change anything.
 
 ## How to run
 
 ```bash
 npm install
+cp .env.example .env     # then fill in the two values from Supabase
 npx expo start
 ```
+
+`.env` needs these two names, and `.env` itself is never committed:
+
+```text
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_KEY=
+```
+
+For the database, run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`
+in the Supabase SQL Editor, in that order.
 
 Scan the QR code with Expo Go (iPhone camera or Android), or press `a` for Android emulator / `w` for web.
 
@@ -63,9 +74,22 @@ src/
   constants/
     colors.ts              all colours
     fonts.ts               font names
-  data/
-    categories.ts          Category type + 6 categories
-    products.ts            Product type + 18 products
+  types/
+    category.ts            Category type
+    product.ts             Product type
+utils/
+  supabase.ts              the Supabase client
+database/
+  schema.sql               tables and constraints
+  seed.sql                 6 categories and 21 products
+  queries.sql              the SQL exercises
+  permissions.sql          grants and RLS policies
+  constraint_tests.sql     the A6 failing tests
+  evidence/                query and API output
+postman/
+  CampusStore.postman_collection.json
+  CampusStore.postman_environment.example.json
+.env.example               the two variable names, empty
 ```
 
 ## TypeScript models
@@ -79,11 +103,11 @@ export type Category = {
 
 export type Product = {
   id: string;
-  categoryId: string; // same as a Category.id
   name: string;
-  price: number;      // kept as a number, ₹ is added in the UI
-  quantity: string;   // pack size like "750 ml", not cart count
   image: string;
+  category_id: string; // same name as the database column
+  quantity: string;    // pack size like "750 ml", not cart count
+  price: number;       // ₹ is added in the UI
 };
 ```
 
@@ -101,16 +125,22 @@ type ProductCardProps = {
 };
 ```
 
-## Products in the app
+## Products in the catalogue
 
-There are 6 categories and 18 products in total:
+Everything below is read from Supabase, not from the app. The ids are the real database ids,
+which are not 1 to 6 because some ids were used up by the A6 constraint tests.
 
-- **Stationery (id 1):** Ball Pen Set (Blue + Black), Spiral Notebook A5 Ruled, Craft Kit with Tape and Scissors, Black Gel Pen
-- **Study Gear (id 2):** Laptop Backpack, Canvas Tote Bag, Weekend Trip Backpack
-- **Snacks (id 3):** Choco Chip Cookies, Salted Potato Chips, Chocolate Bar Combo
-- **Bottles & Mugs (id 4):** Steel Water Bottle, Packaged Drinking Water, White Ceramic Mug, Enamel Coffee Mug
-- **Room Essentials (id 5):** Reading Lamp, Soft Hostel Pillow
-- **Tech Add-ons (id 6):** Wired Headphones, Compact Keyboard
+| Category | id | Products |
+| --- | --- | --- |
+| Stationery | 1 | 5 |
+| Study Gear | 4 | 3 |
+| Snacks | 5 | 3 |
+| Bottles & Mugs | 6 | 4 |
+| Room Essentials | 7 | 3 |
+| Tech Add-ons | 8 | 3 |
+
+6 categories and 21 products. Adding a product in Supabase makes it show up in the app the
+next time that category is opened, with no code change.
 
 ## Look of the app
 
@@ -128,13 +158,13 @@ There are 6 categories and 18 products in total:
 | 2 | Type `  pens` in search | Clear button shows and the preview says **Searching for: pens** (spaces trimmed) |
 | 3 | Type only spaces | Clear button shows but no preview |
 | 4 | Press Clear | Search box is empty, preview and Clear button go away |
-| 5 | Tap **Stationery** | Opens `/category/1` with title "Stationery" and 4 products in 2 columns |
-| 6 | Tap every other category | Each one shows only its own products and the count matches the cards |
+| 5 | Tap **Stationery** | Opens `/category/1` with title "Stationery" and 5 products in 2 columns |
+| 6 | Tap every other category | Each one fetches and shows only its own products, count matches the cards |
 | 7 | Tap **ADD** on Black Gel Pen | Alert "Cart coming soon" - "Black Gel Pen can be added once the cart is ready." |
 | 8 | Go back from a category | Back on Home, search text still there, tabs still visible |
 | 9 | Switch Home / Explore tabs | Both tabs work |
 | 10 | Open `/category/999` | "Category not found" screen with a Back to Home button, no crash |
-| 11 | Empty category | I added a category with no products for a moment, it showed "No products yet" under the header, then I removed it |
+| 11 | Empty category | I hid all 3 Tech Add-ons products with `is_available`, it showed "No products yet" and a count of 0, then I put them back |
 | 12 | Small phone (320 px wide) | Title stays on one line, grid stays 2 columns, page scrolls |
 
 ## Assignment progress
@@ -512,3 +542,111 @@ in A10.
 Home after the rename in the database, with no change to the code:
 
 <img src="screenshots/a9-category-renamed.png" width="230" />
+
+### Assignment 10 - Live product catalogue
+
+The migration is done. Both local data files are deleted and every category and product in the
+app comes from Supabase.
+
+- `Product` moved to `src/types/product.ts`. `categoryId` is now `category_id`, the same name as
+  the column, and `price` is a number
+- `src/data/categories.ts` and `src/data/products.ts` are deleted. Nothing imports them any more
+- `src/app/category/[id].tsx` reads the id with `useLocalSearchParams` and asks the database
+  for that category and its products
+- The two queries do not need each other, so they run together in `Promise.all` instead of one
+  after the other
+- The category query uses `.eq('id', id).maybeSingle()`. `maybeSingle` gives `null` when there
+  is no such row, where `single` would give an error. That null is what shows "Category not
+  found"
+- The products query uses `.eq('category_id', id)`, so the filtering happens in the database
+  and only that category's rows come back. In A4 the whole array was downloaded and filtered
+  with `.filter()` in the app
+- The effect depends on `[id]`, so tapping a different category reloads. The old category and
+  products are cleared first, so the previous category's products never flash on the new screen
+- The same `active` flag stops a slow answer from overwriting a newer one
+- Database ids are turned into strings and `price` into a number with `Number(row.price)`,
+  because `numeric` arrives as a string over the API
+- The screen tells apart loading, a request error, category not found and a real empty category
+- The FlatList is still 2 columns with `keyExtractor` and the reusable `ProductCard`. The header
+  shows the real product count
+- For an odd number of products I add one `null` at the end of the list and render an empty
+  `View` for it, so the last card keeps its 47% width. The count in the header uses
+  `categoryProducts.length`, so the empty box is not counted. Nothing fake is added to the
+  database
+- ADD still only shows the product alert. No cart, no counter, no login, no storage
+
+**Tests**
+
+| What I did | What happened |
+| --- | --- |
+| Opened Stationery (5 products) | 5 cards, last one normal width, header says 5 |
+| Opened Snacks (3 products) | Only the 3 Snacks products |
+| Switched between categories and went back | Each one loaded its own products, back worked |
+| Changed a product name and price in Supabase and reopened the category | Showed "Wooden Desk Organiser" at 329 without any code change |
+| Hid all 3 Tech Add-ons products with `is_available` | "No products yet" and the count showed 0, then they came back |
+| Opened `/category/999` | "Category not found" with Back to Home, no crash |
+| Pressed ADD | "Cart coming soon" alert with that product's name |
+| `npx tsc --noEmit` and `npx expo lint` | Both passed with no errors |
+
+| Odd grid (5 products) | Snacks | Updated from the database |
+| --- | --- | --- |
+| <img src="screenshots/a10-stationery-products.png" width="200" /> | <img src="screenshots/a10-snacks-products.png" width="200" /> | <img src="screenshots/a10-room-after-update.png" width="200" /> |
+
+| Empty category | Wrong id |
+| --- | --- |
+| <img src="screenshots/a10-empty-category.png" width="230" /> | <img src="screenshots/a10-not-found.png" width="230" /> |
+
+**Architecture**
+
+```text
+Supabase (PostgreSQL)
+  category  1 ------< products  (category_id)
+        |
+        | Data API over HTTPS, publishable key, SELECT only
+        v
+utils/supabase.ts  createClient from EXPO_PUBLIC_ variables
+        |
+        v
+Home   src/app/(tabs)/index.tsx     select id, name, image from category
+Category  src/app/category/[id].tsx  maybeSingle category + eq(category_id) products
+        |
+        v
+CategoryCard and ProductCard
+```
+
+**Setup**
+
+```bash
+npm install
+cp .env.example .env     # then fill in the two values from Supabase
+npx expo start
+```
+
+`.env` needs:
+
+```text
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_KEY=
+```
+
+Run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql` in the SQL Editor
+in that order.
+
+**Security**
+
+- Only the project url and the publishable key are in the app. The database password and the
+  secret key are not in this repo
+- anon and authenticated have SELECT only on both tables, no insert, update or delete
+- RLS is on with one SELECT policy per table and no write policy
+- A PATCH with the publishable key is refused with 42501 permission denied and the row does not
+  change
+- ADD writes nothing to the database
+
+**Known limitations**
+
+- The product images are outside links. Three are temporary placehold.co placeholders. A link
+  can break later without anything changing in the database, so a card can show a blank photo
+  while the data is still correct
+- The images need internet. On a slow or offline phone the cards show but the photos do not
+- Alerts use React Native `Alert`, so ADD shows on a phone, not on web
+- The search box still only shows a preview. Real searching is not part of this milestone
