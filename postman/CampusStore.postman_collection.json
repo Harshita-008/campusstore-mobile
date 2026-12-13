@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "CampusStore Data API",
+    "description": "Assignment 8. Read only catalogue. Uses the publishable key in the apikey header, never a secret key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "1 all categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/category?select=id,name,image&order=id",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "category"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,image"
+            },
+            {
+              "key": "order",
+              "value": "id"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2 all products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=*",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "*"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3 products of one category",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price&category_id=eq.5&order=id",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,price"
+            },
+            {
+              "key": "category_id",
+              "value": "eq.5"
+            },
+            {
+              "key": "order",
+              "value": "id"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 products under 100 sorted by price",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,price"
+            },
+            {
+              "key": "price",
+              "value": "lt.100"
+            },
+            {
+              "key": "order",
+              "value": "price.asc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5 search by name",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name&name=ilike.*pen*",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name"
+            },
+            {
+              "key": "name",
+              "value": "ilike.*pen*"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6 denied patch of a price",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?id=eq.6",
+          "host": [
+            "{{SUPABASE_URL}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "eq.6"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\": 1}"
+        }
+      }
+    }
+  ]
+}

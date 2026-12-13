@@ -370,3 +370,88 @@ empty and Postgres gave the row id 25:
 | Saved by hand, 22 rows | Removed again, back to 21 |
 | --- | --- |
 | <img src="screenshots/a7-manual-insert-added.png" width="330" /> | <img src="screenshots/a7-manual-insert-removed.png" width="330" /> |
+
+### Assignment 8 - Securing and testing the Data API
+
+The catalogue should be readable by anyone but changeable by nobody from the app side. The app
+still uses local arrays here, this assignment is only about the backend and Postman.
+
+**The keys**
+
+| Key | Where it goes |
+| --- | --- |
+| project url | the app and Postman |
+| publishable key `sb_publishable_...` | the app and Postman |
+| secret key `sb_secret_...` | nowhere near the app |
+| database password | only my password manager |
+
+A publishable key only says which project the request is for. It is not a login and it is not
+the thing that keeps the data safe, the grants and the policies are. A secret key skips RLS, so
+if I put it in the app anyone could pull it out of the bundle and edit the catalogue.
+
+**What I set up** (`database/permissions.sql`)
+
+- Data API on, public schema exposed, `category` and `products` visible to it
+- `REVOKE ALL` on both tables from PUBLIC, anon and authenticated first, so nothing is left
+  over from the defaults
+- Then `GRANT USAGE ON SCHEMA public` and `GRANT SELECT` on the two tables to anon and
+  authenticated. No insert, update or delete
+- RLS stays on, with one SELECT policy per table. Categories use `USING (true)`. Products use
+  `USING (is_available = true)`, so a product can be hidden from the app without deleting it
+- No write policy anywhere
+
+**Checks**
+
+```text
+role          | table            | read | insert | update | delete
+anon          | public.category  | true | false  | false  | false
+anon          | public.products  | true | false  | false  | false
+authenticated | public.category  | true | false  | false  | false
+authenticated | public.products  | true | false  | false  | false
+```
+
+**Postman** (`postman/CampusStore.postman_collection.json`)
+
+The collection uses `{{SUPABASE_URL}}` and `{{SUPABASE_PUBLISHABLE_KEY}}` from an environment,
+so no key is saved in the file. `postman/CampusStore.postman_environment.example.json` has the
+same two variables with empty values. Auth is No Auth, the key goes in the `apikey` header.
+
+| Request | Result |
+| --- | --- |
+| GET `/rest/v1/category?select=*` | 200, 6 categories |
+| GET `/rest/v1/products?select=*` | 200, 21 products |
+| GET `/rest/v1/products?category_id=eq.5` | 200, the 3 Snacks products |
+| GET `/rest/v1/products?price=lt.100&order=price.asc` | 200, 7 products cheapest first |
+| GET with no apikey header | 401, "No API key found in request" |
+| PATCH `/rest/v1/products?id=eq.6` with `{"price":1}` | 401, 42501 permission denied |
+
+After the failed PATCH I read the product again and the price was still 20.00, so nothing was
+written. 42501 is a grant error, the request was stopped before RLS was even checked.
+
+I also set `is_available = false` on one product. It disappeared from the public GET right away
+(21 rows became 20) and came back when I set it to true again. The row never left the database,
+the policy just stopped it being read.
+
+**Three different things**
+
+- exposure: can the Data API see the table at all
+- grants: what the role is allowed to do, anon has SELECT only
+- policies: which rows the role may read
+
+A query that works in the SQL Editor proves nothing about the app, because the SQL Editor runs
+as a privileged role. That is why all of this was tested with the publishable key over HTTPS.
+Full output is in `database/evidence/a8-api-tests.md`.
+
+On the Policies page both tables show an **API DISABLED** badge. That does not mean the Data
+API is off. It is how Supabase marks a table whose Data API grants are not the default full set,
+and the line under it says so: "This table has custom Data API permissions". That is exactly what
+this assignment asked for, SELECT only. The Postman results below are the proof that reads still
+work and writes do not.
+
+| Privileges of anon and authenticated | The SELECT policies |
+| --- | --- |
+| <img src="screenshots/a8-privileges.png" width="330" /> | <img src="screenshots/a8-policies.png" width="330" /> |
+
+| Postman GET products | Postman denied PATCH |
+| --- | --- |
+| <img src="screenshots/a8-postman-get-products.png" width="330" /> | <img src="screenshots/a8-postman-denied-patch.png" width="330" /> |
