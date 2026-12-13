@@ -225,3 +225,80 @@ In the last part I changed the product list to a FlatList and handled the empty 
 | FlatList grid | Empty category | Wrong ID |
 | --- | --- | --- |
 | <img src="screenshots/a5-flatlist-grid.png" width="200" /> | <img src="screenshots/a5-empty-category.png" width="200" /> | <img src="screenshots/a5-not-found.png" width="200" /> |
+
+### Assignment 6 - CampusStore database
+
+From here the catalogue moves out of the app and into a real database, so the store can change
+it without a new build. In A6 I only built the database. The app is untouched and still reads
+`src/data/categories.ts` and `src/data/products.ts`.
+
+- I made my own Supabase project `campusstore-harshita` in the ap-south-1 region. Supabase gives
+  me a hosted PostgreSQL database and a Data API on top of it
+- I used the Table Editor to see the tables, the SQL Editor to run SQL and the Data API settings
+  to find the project URL and keys. The database password and secret key are not in this repo
+- Data API is on but no client uses it yet, that is A8
+- `database/schema.sql` makes the two tables. I ran it once in the SQL Editor
+
+`public.category`
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| id | bigint | identity, primary key |
+| name | text | NOT NULL, UNIQUE |
+| image | text | NOT NULL |
+| created_at | timestamptz | default now() |
+
+`public.products`
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| id | bigint | identity, primary key |
+| name | text | NOT NULL |
+| category_id | bigint | NOT NULL, foreign key to category.id |
+| quantity | text | NOT NULL, pack size like "750 ml" |
+| price | numeric(10,2) | NOT NULL, CHECK (price >= 0) |
+| image | text | NOT NULL |
+| stock | integer | default 0, CHECK (stock >= 0) |
+| is_available | boolean | default true |
+| created_at | timestamptz | default now() |
+
+Price is numeric so I can sort and filter by it later. Quantity stays text because "Pack of 5"
+is a label, not a number.
+
+RLS is on for both tables and I made no write policy, so nothing outside the dashboard can
+change the catalogue.
+
+**One to many**
+
+```text
+category (1) ------< products (many)
+   id   <---------- category_id
+```
+
+One category has many products, and a product belongs to one category. `category_id` is
+NOT NULL so a product can never be without a category. The foreign key is
+`ON UPDATE CASCADE ON DELETE RESTRICT`:
+
+- ON UPDATE CASCADE: if a category id changes, the products follow it
+- ON DELETE RESTRICT: a category that still has products cannot be deleted. This is what stops
+  orphan rows
+
+**Tests** (script in `database/constraint_tests.sql`, output in
+`database/evidence/a6-constraint-tests.md`)
+
+| # | What I tried | What happened |
+| --- | --- | --- |
+| 1 | Insert a category with no id | id and created_at were made by the database |
+| 2 | Product with price -10 | rejected, 23514 products_price_check |
+| 3 | Product with category_id 999999 | rejected, 23503 foreign key |
+| 4 | Category with no image | rejected, 23502 not null |
+| 5 | Category name that already exists | rejected, 23505 unique |
+| 6 | A correct product | inserted, stock 0 and is_available true by default |
+| 7 | SELECT rowsecurity FROM pg_tables | true for both tables |
+
+The failed inserts still used up ids, because the identity counter does not go back. So my
+category ids are not 1 to 6. That is why the seed looks ids up by name.
+
+| Tables in the Table Editor | A failing constraint test |
+| --- | --- |
+| <img src="screenshots/a6-table-editor-category.png" width="330" /> | <img src="screenshots/a6-constraint-error.png" width="330" /> |
