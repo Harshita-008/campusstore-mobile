@@ -302,3 +302,71 @@ category ids are not 1 to 6. That is why the seed looks ids up by name.
 | Tables in the Table Editor | A failing constraint test |
 | --- | --- |
 | <img src="screenshots/a6-table-editor-category.png" width="330" /> | <img src="screenshots/a6-constraint-error.png" width="330" /> |
+
+### Assignment 7 - Seeding and SQL
+
+The database now has the real campus catalogue. The app still uses its local arrays, that
+changes in A9 and A10.
+
+- `database/seed.sql` inserts 6 categories and 21 products. These are my categories from A4
+  plus 3 new items: Highlighter Set of 4, Desk Organiser and USB-C Charging Cable
+- The categories use `ON CONFLICT (name) DO NOTHING`, so running that block again does not
+  duplicate them
+- The products are inserted with a join on the category name, so Postgres fills in the real
+  `category_id` and I never type an id
+- In my project the category ids are 1, 4, 5, 6, 7, 8, not 1 to 6, because the failed A6 tests
+  used up 2 and 3
+- I tried both ways of adding data. One row went in by hand with Insert row in the Table
+  Editor, to see what the form asks for. All 21 catalogue rows came from the batch insert in
+  seed.sql, and I removed the hand made row after so the seed file stays the only source
+- The products insert ends with `WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.name = v.name)`,
+  so a row that is already there is skipped. I ran the whole seed file a second time and the
+  counts stayed 6 and 21, nothing was duplicated
+- Prices are numbers, pack sizes are text, and all 23 image links are https and answered
+  HTTP 200. Three are temporary placehold.co placeholders for the new items
+
+| Category | id | Products |
+| --- | --- | --- |
+| Stationery | 1 | 5 |
+| Study Gear | 4 | 3 |
+| Snacks | 5 | 3 |
+| Bottles & Mugs | 6 | 4 |
+| Room Essentials | 7 | 3 |
+| Tech Add-ons | 8 | 3 |
+
+Four categories have an odd number of products, which I need later to check the last card in
+the 2 column grid.
+
+The queries are in `database/queries.sql` and the results in
+`database/evidence/a7-query-results.md`.
+
+| Question | SQL |
+| --- | --- |
+| Show everything | `SELECT * FROM category` and `FROM products` |
+| What is in Snacks | `WHERE category_id = (SELECT id FROM category WHERE name = 'Snacks')` |
+| Find anything with "pen" | `WHERE name ILIKE '%pen%'` |
+| What is under 100 | `WHERE price < 100 ORDER BY price ASC` |
+| Which category is this in | `JOIN category ON products.category_id = category.id` |
+| How many per category | `LEFT JOIN` with `COUNT(p.id)` and `GROUP BY` |
+| Fix one photo | `UPDATE ... WHERE name = 'Black Gel Pen' RETURNING ...` |
+
+What I learnt here:
+
+- ILIKE ignores capitals, LIKE does not
+- LEFT JOIN keeps a category with 0 products in the count, a normal JOIN drops it
+- `price < 100` works because price is numeric
+- RETURNING showed the one row that changed. I checked the other Stationery rows and they were
+  the same. Without a WHERE the update would have hit all 21 rows
+
+| Products per category | The 21 rows in the Table Editor |
+| --- | --- |
+| <img src="screenshots/a7-count-per-category.png" width="330" /> | <img src="screenshots/a7-products-table.png" width="330" /> |
+
+The manual Insert row form in the Table Editor. The id box says it is generated, so I left it
+empty and Postgres gave the row id 25:
+
+<img src="screenshots/a7-manual-insert.png" width="640" />
+
+| Saved by hand, 22 rows | Removed again, back to 21 |
+| --- | --- |
+| <img src="screenshots/a7-manual-insert-added.png" width="330" /> | <img src="screenshots/a7-manual-insert-removed.png" width="330" /> |
